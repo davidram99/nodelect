@@ -25,7 +25,7 @@ try {
 
     Invoke-Step "Compilando nodelect.exe" {
         uv run python -m nuitka `
-            --mode=onefile `
+            --mode=standalone `
             --windows-icon-from-ico=assets/icon.ico `
             --output-dir=dist `
             --output-filename=nodelect.exe `

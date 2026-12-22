@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force -Path "$tempDir"        | Out-Null
 New-Item -ItemType Directory -Force -Path "$tempDir\shims"  | Out-Null
 
 # Copiar archivos
-Copy-Item "$distDir\nodelect.exe"         "$tempDir\"
+Copy-Item "$distDir\cli.dist\*"           "$tempDir\" -Recurse
 Copy-Item "$distDir\shims\node.exe"       "$tempDir\shims\"
 Copy-Item "$distDir\shims\npm.exe"        "$tempDir\shims\"
 Copy-Item "$distDir\shims\npx.exe"        "$tempDir\shims\"
