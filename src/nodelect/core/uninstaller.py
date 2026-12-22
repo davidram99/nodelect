@@ -1,5 +1,6 @@
-from nodelect.config import VERSIONS_DIR
 import shutil
+
+from nodelect.config import VERSIONS_DIR
 
 
 def uninstall_node_version(version: str) -> None:

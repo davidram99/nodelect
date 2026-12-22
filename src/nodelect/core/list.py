@@ -1,4 +1,5 @@
-from nodelect.config import VERSIONS_DIR, CURRENT_FILE
+from nodelect.config import CURRENT_FILE, VERSIONS_DIR
+
 
 def list_versions() -> None:
     if not VERSIONS_DIR.exists():

@@ -1,25 +1,30 @@
-from nodelect.config import VERSIONS_DIR, NODE_DIST_URL
-
-import urllib.request
-import sys
-import threading
-import itertools
-import time
-from pathlib import Path
 import hashlib
-import zipfile
-import shutil
-import tempfile 
+import http.client
+import itertools
 import os
+import shutil
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+from nodelect.config import NODE_DIST_URL, VERSIONS_DIR
+
 
 class ChecksumVerificationError(Exception):
     pass
 
+
 def _get_download_url(version: str) -> str:
     return f"{NODE_DIST_URL}/{version}/node-{version}-win-x64.zip"
 
+
 def _get_checksum_url(version: str) -> str:
     return f"{NODE_DIST_URL}/{version}/SHASUMS256.txt"
+
 
 def _progress_bar(downloaded: int, total: int) -> None:
     if total <= 0:
@@ -29,10 +34,13 @@ def _progress_bar(downloaded: int, total: int) -> None:
     bar = "█" * filled + "░" * (40 - filled)
     mb_down = downloaded / 1_048_576
     mb_total = total / 1_048_576
-    sys.stdout.write(f"\rDownloading... [{bar}] {percent:.0%} ({mb_down:.1f}/{mb_total:.1f} MB)")
+    sys.stdout.write(
+        f"\rDownloading... [{bar}] {percent:.0%} ({mb_down:.1f}/{mb_total:.1f} MB)"
+    )
     sys.stdout.flush()
     if percent == 1.0:
         sys.stdout.write("\n")
+
 
 def _spinner(message: str, stop_event: threading.Event) -> None:
     for frame in itertools.cycle(["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]):
@@ -41,6 +49,7 @@ def _spinner(message: str, stop_event: threading.Event) -> None:
         sys.stdout.write(f"\r{message} {frame}")
         sys.stdout.flush()
         time.sleep(0.08)
+
 
 def _download_node_version(url: str, target: Path) -> None:
     try:
@@ -57,10 +66,11 @@ def _download_node_version(url: str, target: Path) -> None:
                     out_file.write(buffer)
                     downloaded += len(buffer)
                     _progress_bar(downloaded, total_size)
-    except Exception as e:
+    except (OSError, http.client.HTTPException, ValueError) as e:
         if target.exists():
             target.unlink()
         raise ValueError(f"Failed to download Node.js from {url}: {e}")
+
 
 def _fetch_expected_checksum(version: str, filename: str) -> str:
     url = _get_checksum_url(version)
@@ -71,22 +81,26 @@ def _fetch_expected_checksum(version: str, filename: str) -> str:
                 return decoded.split()[0]
     raise ValueError(f"Checksum for {filename} not found")
 
+
 def _verify_checksum(file_path: Path, expected: str) -> None:
     sha256 = hashlib.sha256()
     stop_event = threading.Event()
-    spinner_thread = threading.Thread(target=_spinner, args=("Verifying integrity...", stop_event), daemon=True)
+    spinner_thread = threading.Thread(
+        target=_spinner, args=("Verifying integrity...", stop_event), daemon=True
+    )
     spinner_thread.start()
     try:
         with open(file_path, "rb") as f:
             for chunk in iter(lambda: f.read(65536), b""):
                 sha256.update(chunk)
         if sha256.hexdigest() != expected:
-            raise ChecksumVerificationError(f"Integrity verification failed ❌")
+            raise ChecksumVerificationError("Integrity verification failed ❌")
         sys.stdout.write("\rIntegrity verification passed ✔️\n")
 
     finally:
         stop_event.set()
         spinner_thread.join()
+
 
 def _extract_zip(zip_path: Path, version: str) -> Path:
     extract_dir = (VERSIONS_DIR / version).resolve()
@@ -118,13 +132,16 @@ def _extract_zip(zip_path: Path, version: str) -> Path:
     print(f"Node.js {version} installed successfully ✔️")
     return extract_dir
 
+
 def install_node_version(version: str) -> None:
     filename = f"node-{version}-win-x64.zip"
     url = _get_download_url(version)
 
     VERSIONS_DIR.mkdir(parents=True, exist_ok=True)
 
-    tmp_dir, tmp_path = tempfile.mkstemp(dir=VERSIONS_DIR, prefix=f"node-{version}-", suffix=".zip")
+    tmp_dir, tmp_path = tempfile.mkstemp(
+        dir=VERSIONS_DIR, prefix=f"node-{version}-", suffix=".zip"
+    )
     zip_path = Path(tmp_path)
     os.close(tmp_dir)
 
@@ -135,7 +152,7 @@ def install_node_version(version: str) -> None:
         # Verify the integrity of the downloaded file using the official checksums
         expected_checksum = _fetch_expected_checksum(version, filename)
         _verify_checksum(zip_path, expected_checksum)
-        
+
         # Extract the downloaded zip file to the versions directory
         _extract_zip(zip_path, version)
 

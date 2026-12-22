@@ -26,11 +26,33 @@ Bienvenido a **nodelect**, un gestor de versiones de Node.js rápido y ligero pa
 Si deseas contribuir o compilar tu propio ejecutable desde el código fuente, por favor revisa las instrucciones detalladas:
 
 👉 **[Ver Guía de Compilación](./docs/compile.md)**
-👉 **[Ver Guía para la Versión Portable](./docs/portable.md)**
+👉 **[Ver Guía de Publicación de Releases](./docs/release.md)**
 
 ## 🚀 Instalación y Uso
 
-*(Añadir instrucciones de instalación del binario cuando estén listas)*
+Abre PowerShell y ejecuta:
+
+```powershell
+irm https://raw.githubusercontent.com/davidram99/nodelect/main/install.ps1 | iex
+```
+
+Esto instala la última versión en `%LOCALAPPDATA%\nodelect` y lo añade al PATH de usuario. Si no se reconoce el comando `nodelect`, abre una nueva terminal.
+
+Para actualizar, ejecuta:
+
+```powershell
+nodelect self-update
+```
+
+Para desinstalar nodelect:
+
+```powershell
+nodelect self-uninstall
+```
+
+Pregunta antes de borrar y te deja elegir si eliminar también las versiones de Node.js. Opciones: `--yes` (sin confirmación) y `--keep-versions` (conserva las versiones instaladas).
+
+Ambos comandos se detienen y avisan si hay procesos usando nodelect (por ejemplo, un `node` en ejecución).
 
 ## 📄 Licencia
 

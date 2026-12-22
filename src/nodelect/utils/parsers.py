@@ -1,9 +1,11 @@
-from nodelect.config import BASE_DIR, NODE_DIST_URL
-import urllib.request
-import time
 import json
+import time
+import urllib.request
+
+from nodelect.config import BASE_DIR, NODE_DIST_URL
 
 VERSIONS_FILE = BASE_DIR / "index.json"
+
 
 def _download_versions_list() -> None:
     """
@@ -21,14 +23,18 @@ def _download_versions_list() -> None:
         print(f"Error al descargar la lista de versiones: {e}")
         raise
 
+
 def _check_versions_file() -> None:
     """
     Verifica si el archivo con la lista de versiones existe y es reciente.
     Si no existe o es demasiado antiguo, descarga una nueva versión.
     """
     versions_file = VERSIONS_FILE
-    if not versions_file.exists() or (versions_file.stat().st_mtime < time.time() - 86400): 
+    if not versions_file.exists() or (
+        versions_file.stat().st_mtime < time.time() - 86400
+    ):
         _download_versions_list()
+
 
 def _get_lts_online_version() -> str:
     """
@@ -44,10 +50,11 @@ def _get_lts_online_version() -> str:
             if version_info.get("lts"):
                 return version_info["version"]
         raise ValueError("No se encontró una versión LTS en la lista.")
-    
+
     except json.JSONDecodeError as e:
         print(f"Error al analizar la lista de versiones: {e}")
         raise
+
 
 def _get_latest_online_version() -> str:
     """
@@ -63,10 +70,11 @@ def _get_latest_online_version() -> str:
             return versions_data[0]["version"]
         else:
             raise ValueError("La lista de versiones está vacía.")
-    
+
     except json.JSONDecodeError as e:
         print(f"Error al analizar la lista de versiones: {e}")
         raise
+
 
 def _get_uncomplete_version(version: str) -> str:
     """
@@ -82,10 +90,11 @@ def _get_uncomplete_version(version: str) -> str:
             if version_info["version"].startswith("v" + version):
                 return version_info["version"]
         raise ValueError(f"No se encontró una versión que coincida con '{version}'.")
-    
+
     except json.JSONDecodeError as e:
         print(f"Error al analizar la lista de versiones: {e}")
         raise
+
 
 def parse_version(version: str) -> str:
     """
@@ -100,8 +109,8 @@ def parse_version(version: str) -> str:
         return _get_latest_online_version()
     elif len(version.split(".")) != 3:
         return _get_uncomplete_version(version)
-    
+
     if not version.startswith("v"):
         version = "v" + version
-    
+
     return version
